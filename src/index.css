@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  /* Semantic status colors */
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+
+  /* Light palette tokens from Stitch design */
+  --color-light-primary: #163b75;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #edf0ff;
+  --color-light-on-primary-container: #001a41;
+  --color-light-secondary: #795900;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #febf17;
+  --color-light-on-secondary-container: #1a1b20;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #93000a;
+  --color-light-background: #ffffff;
+  --color-light-on-background: #1a1b20;
+  --color-light-surface: #ffffff;
+  --color-light-surface-dim: #e3e2e7;
+  --color-light-surface-bright: #ffffff;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f4f6fa;
+  --color-light-surface-container: #edf1f7;
+  --color-light-surface-container-high: #e3e7f0;
+  --color-light-surface-container-highest: #d8dde8;
+  --color-light-on-surface: #1a1b20;
+  --color-light-surface-variant: #e0e2ed;
+  --color-light-on-surface-variant: #434750;
+  --color-light-outline: #747781;
+  --color-light-outline-variant: #c4c6d1;
+  --color-light-inverse-surface: #2f3035;
+  --color-light-inverse-on-surface: #f1f0f6;
+  --color-light-inverse-primary: #adc6ff;
+
+  /* Border radius scale */
+  --radius-sm: 8px;
+  --radius-DEFAULT: 12px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+
+  /* Spacing tokens */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 20px;
+
+  /* Typography families */
+  --font-display: "PT Serif Caption", Georgia, serif;
+  --font-headline: "PT Serif Caption", Georgia, serif;
+  --font-title: "PT Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "PT Sans", system-ui, -apple-system, sans-serif;
+  --font-label: "PT Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+
+  /* Type scale */
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.2px;
+
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0px;
+
+  --text-title-lg: 20px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--letter-spacing: 0px;
+
+  --text-title-md: 17px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--letter-spacing: 0px;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-lg--letter-spacing: 0px;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-md--letter-spacing: 0px;
+
+  --text-label-lg: 16px;
+  --text-label-lg--line-height: 22px;
+  --text-label-lg--letter-spacing: 0px;
+
+  --text-label-md: 14px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--letter-spacing: 0px;
+
+  --text-label-sm: 13px;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--letter-spacing: 0.1px;
+
+  --text-mono-md: 16px;
+  --text-mono-md--line-height: 24px;
+  --text-mono-md--letter-spacing: 0.5px;
+
+  /* Transition durations */
+  --default-transition-duration: 150ms;
+  --transition-duration-state-change: 150ms;
+  --transition-duration-surface-enter: 240ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-light-background);
+    color: var(--color-light-on-background);
+    font-family: var(--font-body);
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

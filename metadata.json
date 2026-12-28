@@ -1,0 +1,6 @@
+{
+  "name": "Taylor Institute",
+  "description": "Онлайн-запись на курсы английского языка, личный кабинет ученика и панель администратора для сверки банковских оплат и управления группами.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

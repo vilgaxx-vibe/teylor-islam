@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Заявки на курс — Taylor Institute</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="90e62171489aaec3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#163B75',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EDF0FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#795900',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FEBF17',
+        'light-on-secondary-container': '#1A1B20',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1A1B20',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E3E2E7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F6FA',
+        'light-surface-container': '#EDF1F7',
+        'light-surface-container-high': '#E3E7F0',
+        'light-surface-container-highest': '#D8DDE8',
+        'light-on-surface': '#1A1B20',
+        'light-surface-variant': '#E0E2ED',
+        'light-on-surface-variant': '#434750',
+        'light-outline': '#747781',
+        'light-outline-variant': '#C4C6D1',
+        'light-inverse-surface': '#2F3035',
+        'light-inverse-on-surface': '#F1F0F6',
+        'light-inverse-primary': '#ADC6FF',
+        'dark-primary': '#ADC6FF',
+        'dark-on-primary': '#012E68',
+        'dark-primary-container': '#163B75',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-secondary': '#FFD47E',
+        'dark-on-secondary': '#402D00',
+        'dark-secondary-container': '#FEBF17',
+        'dark-on-secondary-container': '#1A1B20',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121317',
+        'dark-on-background': '#E3E2E7',
+        'dark-surface': '#121317',
+        'dark-surface-dim': '#121317',
+        'dark-surface-bright': '#38393D',
+        'dark-surface-container-lowest': '#0D0E12',
+        'dark-surface-container-low': '#1A1B20',
+        'dark-surface-container': '#1E1F24',
+        'dark-surface-container-high': '#292A2E',
+        'dark-surface-container-highest': '#333539',
+        'dark-on-surface': '#E3E2E7',
+        'dark-surface-variant': '#434750',
+        'dark-on-surface-variant': '#C4C6D1',
+        'dark-outline': '#8E909B',
+        'dark-outline-variant': '#434750',
+        'dark-inverse-surface': '#E3E2E7',
+        'dark-inverse-on-surface': '#2F3035',
+        'dark-inverse-primary': '#3E5E99',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"PT Serif Caption"', 'sans-serif'],
+        'headline': ['"PT Serif Caption"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-md': ['16px', { lineHeight: '24px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif+Caption&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../home-page-desktop/HomePageDesktop.html" class="inline-flex items-center gap-2.5 font-headline text-headline-md text-light-primary tracking-tight">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtrTdAcdRbWN5vZ6_lMax1Sj4O9Nh9WVCnrh8UWkW4cqNjt5zerLGWmSRWUvFtIOkSHcEmD-9J0dR6xVEPEJrvtrGHid4_9iRaUNRQ1GGMjnQBAkLUIx3pfpFLP_SNf6icUinSoE429FmeBYRkOmG-XKO7IdQEp7lMxRSz9p1zsfkEBt1hH3vBltuks0C_vJ_ZzWc7l3bzc_IOblhhG4nPmhZQ-RX4tnu3hzvAg4HmdnUWl53yDhoPrGY" alt="Логотип Taylor Institute" class="w-9 h-9 rounded-full object-cover shrink-0" data-stitch-original-src="418b652c39fbc07c===../../uploads/teylor-95e8ca.jpg">
+            <span data-design-text-token="headline-md">Taylor Institute</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center rounded-full bg-light-primary-container text-light-on-primary-container px-3 py-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md">Администратор</span>
+          </span>
+        </div>
+
+        <a href="../home-page-desktop/HomePageDesktop.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center rounded-md border border-light-primary bg-light-surface text-light-primary px-gutter-md py-2 font-body transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+          <span data-design-text-token="label-md" class="font-body text-label-md">Выйти</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Page Title -->
+      <section class="flex flex-col gap-1">
+        <h1 class="font-headline text-headline-lg text-light-primary">
+          <span data-design-text-token="headline-lg">Заявки на курс</span>
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+          Сверка банковских поступлений и подтверждение записи учеников.
+        </p>
+      </section>
+
+      <!-- Large Upload Area -->
+      <section aria-label="Загрузка выписки из банка">
+        <label for="bank-excel-upload" class="flex flex-col md:flex-row items-center justify-between gap-gutter-lg rounded-xl border-2 border-dashed border-light-outline-variant bg-light-surface-container-low p-gutter-xl cursor-pointer hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center gap-gutter-lg">
+            <div class="w-14 h-14 rounded-lg bg-light-primary-container text-light-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">upload_file</span>
+            </div>
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-primary">Загрузите Excel из банка</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                Перетащите файл выписки (.xlsx, .xls) сюда или выберите его с компьютера для автоматической сверки.
+              </span>
+            </div>
+          </div>
+
+          <input id="bank-excel-upload" type="file" accept=".xlsx,.xls,.csv" class="sr-only">
+          <span data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-2 rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-lg py-3.5 font-body transition-opacity duration-state-change ease-state-change hover:opacity-90">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Выбрать файл</span>
+          </span>
+        </label>
+      </section>
+
+      <!-- Three Counters -->
+      <section aria-label="Сводка по оплатам" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="h-full rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Оплачено</span>
+            <span id="count-paid" data-design-text-token="display-lg" class="font-headline text-headline-lg text-success tabular-nums">2</span>
+          </div>
+          <div class="w-11 h-11 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+          </div>
+        </article>
+
+        <article class="h-full rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Нужно проверить</span>
+            <span id="count-pending" data-design-text-token="display-lg" class="font-headline text-headline-lg text-warning tabular-nums">2</span>
+          </div>
+          <div class="w-11 h-11 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+          </div>
+        </article>
+
+        <article class="h-full rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant">Не оплачено</span>
+            <span id="count-unpaid" data-design-text-token="display-lg" class="font-headline text-headline-lg text-light-error tabular-nums">2</span>
+          </div>
+          <div class="w-11 h-11 rounded-full bg-light-error-container text-light-on-error-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined" aria-hidden="true">cancel</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Search & Course Filter -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+          <label class="md:col-span-7 relative flex items-center">
+            <span class="material-symbols-outlined absolute left-4 text-light-on-surface-variant" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="Поиск по ученику или ИНН" class="w-full rounded border border-light-outline-variant bg-light-surface pl-12 pr-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          </label>
+
+          <label class="md:col-span-5 flex items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface-variant shrink-0">Курс:</span>
+            <select id="course-filter" class="w-full rounded border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+              <option value>Все курсы</option>
+              <option value="Начальный английский A1">Начальный английский A1</option>
+              <option value="Разговорный курс A2">Разговорный курс A2</option>
+              <option value="Английский для школьников B1">Английский для школьников B1</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="rounded-lg border border-light-outline-variant bg-light-surface overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">Ученик</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">ИНН</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">Возраст</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">Курс</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">Оплата</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant">Статус</th>
+                <th scope="col" class="px-gutter-md py-3.5 font-body text-label-md text-light-on-surface-variant text-right">Действия</th>
+              </tr>
+            </thead>
+            <tbody id="applications-tbody" class="divide-y divide-light-outline-variant">
+              <!-- Row 1 -->
+              <tr data-course="Разговорный курс A2" data-status="pending" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Асанов Айбек</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">2*********0481</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">14 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Разговорный курс A2</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">4 800 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-warning-container text-on-warning-container px-3 py-1 font-body text-label-md">Нужно проверить</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2 -->
+              <tr data-course="Начальный английский A1" data-status="paid" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Касымова Малика</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">1*********3920</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">12 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Начальный английский A1</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">4 500 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-success-container text-on-success-container px-3 py-1 font-body text-label-md">Оплачено</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3 -->
+              <tr data-course="Английский для школьников B1" data-status="unpaid" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Токтосунов Данияр</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">2*********8814</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">16 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Английский для школьников B1</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface-variant tabular-nums">0 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-light-error-container text-light-on-error-container px-3 py-1 font-body text-label-md">Не оплачено</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4 -->
+              <tr data-course="Разговорный курс A2" data-status="paid" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Бекмуратова Алина</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">1*********5107</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">15 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Разговорный курс A2</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">4 800 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-success-container text-on-success-container px-3 py-1 font-body text-label-md">Оплачено</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5 -->
+              <tr data-course="Начальный английский A1" data-status="pending" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Сулайманов Тимур</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">2*********6392</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">13 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Начальный английский A1</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">4 500 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-warning-container text-on-warning-container px-3 py-1 font-body text-label-md">Нужно проверить</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 6 -->
+              <tr data-course="Английский для школьников B1" data-status="unpaid" class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-title text-title-md text-light-on-surface">Исакова Айдана</td>
+                <td class="px-gutter-md py-4 font-mono text-mono-md text-light-on-surface-variant tabular-nums">1*********7450</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums">17 лет</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface">Английский для школьников B1</td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface-variant tabular-nums">0 сом</td>
+                <td class="px-gutter-md py-4">
+                  <span class="status-badge inline-flex items-center rounded-full bg-light-error-container text-light-on-error-container px-3 py-1 font-body text-label-md">Не оплачено</span>
+                </td>
+                <td class="px-gutter-md py-4 text-right">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <button type="button" data-action="approve" class="inline-flex items-center rounded-sm border border-success bg-light-surface text-success px-3 py-1.5 font-body text-label-md hover:bg-success-container transition-colors duration-state-change">Подтвердить</button>
+                    <button type="button" data-action="reject" class="inline-flex items-center rounded-sm border border-light-error bg-light-surface text-light-error px-3 py-1.5 font-body text-label-md hover:bg-light-error-container transition-colors duration-state-change">Отклонить</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('search-input');
+      var courseFilter = document.getElementById('course-filter');
+      var tbody = document.getElementById('applications-tbody');
+      var countPaid = document.getElementById('count-paid');
+      var countPending = document.getElementById('count-pending');
+      var countUnpaid = document.getElementById('count-unpaid');
+
+      function updateCounters() {
+        var rows = tbody.querySelectorAll('tr');
+        var paid = 0, pending = 0, unpaid = 0;
+        rows.forEach(function (row) {
+          var st = row.getAttribute('data-status');
+          if (st === 'paid') paid++;
+          else if (st === 'pending') pending++;
+          else if (st === 'unpaid') unpaid++;
+        });
+        countPaid.textContent = String(paid);
+        countPending.textContent = String(pending);
+        countUnpaid.textContent = String(unpaid);
+      }
+
+      function filterRows() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var course = courseFilter.value;
+        var rows = tbody.querySelectorAll('tr');
+        rows.forEach(function (row) {
+          var text = row.textContent.toLowerCase();
+          var rowCourse = row.getAttribute('data-course');
+          var matchesSearch = !q || text.indexOf(q) !== -1;
+          var matchesCourse = !course || rowCourse === course;
+          row.classList.toggle('hidden', !(matchesSearch && matchesCourse));
+        });
+      }
+
+      searchInput.addEventListener('input', filterRows);
+      courseFilter.addEventListener('change', filterRows);
+
+      tbody.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        var row = btn.closest('tr');
+        var badge = row.querySelector('.status-badge');
+        if (btn.getAttribute('data-action') === 'approve') {
+          row.setAttribute('data-status', 'paid');
+          badge.className = 'status-badge inline-flex items-center rounded-full bg-success-container text-on-success-container px-3 py-1 font-body text-label-md';
+          badge.textContent = 'Оплачено';
+        } else {
+          row.setAttribute('data-status', 'unpaid');
+          badge.className = 'status-badge inline-flex items-center rounded-full bg-light-error-container text-light-on-error-container px-3 py-1 font-body text-label-md';
+          badge.textContent = 'Не оплачено';
+        }
+        updateCounters();
+      });
+    })();
+  </script>
+
+
+</body></html>
