@@ -21,8 +21,13 @@ import {
   StudentProfile,
   StudentViewId,
 } from './types';
-import { matchPaymentsToApplications } from './utils/excelReconcile';
+import {
+  assignPayments,
+  getUnknownPayments,
+  matchPaymentsToApplications,
+} from './utils/excelReconcile';
 import { extractInn14, parseKyrgyzInn } from './utils/format';
+import { hasOpenApplication, isAgeSuitable, isGroupFull } from './utils/groups';
 
 export default function App() {
   // Purely in-memory state: no backend, no database, no localStorage.
@@ -35,13 +40,19 @@ export default function App() {
   const activeApplication: Application =
     state.applications.find((a) => a.id === state.activeApplicationId) ?? state.applications[0];
 
-  const selectedGroup: CourseGroup =
-    state.groups.find((g) => g.id === state.selectedGroupId) ?? state.groups[0];
+  const selectedGroup: CourseGroup | undefined = state.groups.find(
+    (g) => g.id === state.selectedGroupId
+  );
 
   const studentAge =
     parseKyrgyzInn(state.studentProfile.inn).age ?? activeApplication.age ?? 14;
 
-  const scrollTop = () => window.scrollTo({ top: 0 });
+  const canEnroll = (group: CourseGroup, age: number, inn: string) =>
+    isAgeSuitable(group, age) &&
+    !isGroupFull(group) &&
+    !hasOpenApplication(state.applications, inn, group.id);
+
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: 'instant' });
 
   const getSavedAgeMethod = (inn: string): AgeVerificationMethod => {
     const existing = state.applications.find(
@@ -73,9 +84,7 @@ export default function App() {
   // --- Student flows ---
   const handleStartEnrollment = (preselectedGroupId?: string) => {
     setIsRepeatEnrollment(false);
-    if (preselectedGroupId) {
-      setState((prev) => ({ ...prev, selectedGroupId: preselectedGroupId }));
-    }
+    setState((prev) => ({ ...prev, selectedGroupId: preselectedGroupId ?? '' }));
     setRole('student');
     setStudentView('register');
     scrollTop();
@@ -126,6 +135,12 @@ export default function App() {
     const inn =
       profile.inn.replace(/\D/g, '').length === 14 ? profile.inn : activeApplication.inn;
     const age = parseKyrgyzInn(inn).age ?? activeApplication.age;
+    // Место могли занять, пока ученик был на экране оплаты
+    if (!selectedGroup || !canEnroll(selectedGroup, age, inn)) {
+      setStudentView('courses');
+      scrollTop();
+      return;
+    }
     const phone = profile.phone.trim() || activeApplication.phone;
     const parentPhone = profile.parentPhone.trim() || activeApplication.parentPhone;
     const savedMethod =
@@ -160,20 +175,25 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
 
-    setState((prev) => ({
-      ...prev,
-      applications: [newApp, ...prev.applications],
-      activeApplicationId: newApp.id,
-      studentProfile: {
-        inn,
-        fullName: studentName,
-        phone,
-        parentPhone,
-        parentName: profile.parentName,
-        consent: true,
-        ageVerificationMethod: savedMethod,
-      },
-    }));
+    setState((prev) => {
+      const assigned = assignPayments(prev.payments, [newApp, ...prev.applications]);
+      return {
+        ...prev,
+        // Ученик мог заплатить до заявки: тогда платёж уже ждёт в «Неизвестных»
+        applications: assigned.applications,
+        payments: assigned.payments,
+        activeApplicationId: newApp.id,
+        studentProfile: {
+          inn,
+          fullName: studentName,
+          phone,
+          parentPhone,
+          parentName: profile.parentName,
+          consent: true,
+          ageVerificationMethod: savedMethod,
+        },
+      };
+    });
 
     setIsRepeatEnrollment(false);
     setStudentView('cabinet');
@@ -187,12 +207,13 @@ export default function App() {
       current.ageVerificationMethod !== 'none'
         ? current.ageVerificationMethod
         : getSavedAgeMethod(current.inn);
-    const nextGroup =
-      state.groups.find((g) => g.id !== current.groupId) ?? state.groups[0];
+    const nextGroup = state.groups.find(
+      (g) => g.id !== current.groupId && canEnroll(g, current.age, current.inn)
+    );
 
     setState((prev) => ({
       ...prev,
-      selectedGroupId: nextGroup.id,
+      selectedGroupId: nextGroup?.id ?? '',
       studentProfile: {
         inn: current.inn,
         fullName: current.studentName,
@@ -217,11 +238,16 @@ export default function App() {
   // --- Admin flows ---
   const handleUploadPayments = (payments: BankPaymentRecord[], fileName: string) => {
     setState((prev) => {
-      const result = matchPaymentsToApplications(payments, prev.applications, fileName);
+      const result = matchPaymentsToApplications(
+        payments,
+        prev.payments,
+        prev.applications,
+        fileName
+      );
       return {
         ...prev,
         applications: result.applications,
-        unknownPayments: result.unknownPayments,
+        payments: result.payments,
         lastMatchSummary: result.summary,
       };
     });
@@ -245,6 +271,13 @@ export default function App() {
       const nextMethod: AgeVerificationMethod =
         target.ageVerificationMethod === 'document' ? 'none' : 'document';
       const nextVerified = nextMethod === 'document';
+      // Нельзя снять отметку о возрасте, пока запись подтверждена
+      const hasConfirmed = prev.applications.some(
+        (a) =>
+          a.inn === target.inn &&
+          (a.enrollmentStatus === 'confirmed' || a.enrollmentStatus === 'passed')
+      );
+      if (!nextVerified && hasConfirmed) return prev;
       // Persist confirmed age across all applications for this student INN
       return {
         ...prev,
@@ -276,6 +309,10 @@ export default function App() {
         target.enrollmentStatus === 'confirmed' ||
         target.enrollmentStatus === 'passed' ||
         target.coursePassed;
+      const group = prev.groups.find((g) => g.id === target.groupId);
+      if (nextStatus === 'confirmed' && !wasConfirmed && group && isGroupFull(group)) {
+        return prev;
+      }
       const willBeConfirmed = nextStatus === 'confirmed' || nextStatus === 'passed';
       const delta = !wasConfirmed && willBeConfirmed ? 1 : wasConfirmed && !willBeConfirmed ? -1 : 0;
 
@@ -303,7 +340,7 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       applications: prev.applications.map((a) =>
-        a.id === applicationId
+        a.id === applicationId && a.enrollmentStatus === 'confirmed'
           ? {
               ...a,
               coursePassed: true,
@@ -369,123 +406,132 @@ export default function App() {
         }}
       />
 
-      {role === 'student' ? (
-        <>
-          {studentView === 'home' && (
-            <HomePage
-              groups={state.groups}
-              onStartEnrollment={handleStartEnrollment}
-              onOpenCabinet={() => {
-                setStudentView('cabinet');
-                scrollTop();
-              }}
-            />
-          )}
-
-          {studentView === 'register' && (
-            <RegistrationPage
-              profile={state.studentProfile}
-              existingInns={state.applications.map((a) => a.inn)}
-              onBack={() => {
-                setStudentView('home');
-                scrollTop();
-              }}
-              onSubmit={handleRegistrationSubmit}
-            />
-          )}
-
-          {studentView === 'age-verify' && (
-            <AgeVerificationPage
-              profile={state.studentProfile}
-              onBack={() => {
-                setStudentView(isRepeatEnrollment ? 'cabinet' : 'register');
-                scrollTop();
-              }}
-              onContinue={handleAgeVerificationContinue}
-            />
-          )}
-
-          {studentView === 'courses' && (
-            <CourseSelectionPage
-              groups={state.groups}
-              studentAge={studentAge}
-              studentName={state.studentProfile.fullName}
-              isRepeatEnrollment={isRepeatEnrollment}
-              selectedGroupId={selectedGroup.id}
-              onSelectGroup={(groupId) =>
-                setState((prev) => ({ ...prev, selectedGroupId: groupId }))
-              }
-              onBack={() => {
-                const ageAlreadySaved =
-                  state.studentProfile.ageVerificationMethod === 'tunduk' ||
-                  state.studentProfile.ageVerificationMethod === 'document';
-                if (isRepeatEnrollment) {
+      {/* Новый key на каждый экран запускает анимацию появления */}
+      <div
+        key={role === 'student' ? studentView : adminView}
+        className="flex-1 flex flex-col animate-view-enter"
+      >
+        {role === 'student' ? (
+          <>
+            {studentView === 'home' && (
+              <HomePage
+                groups={state.groups}
+                onStartEnrollment={handleStartEnrollment}
+                onOpenCabinet={() => {
                   setStudentView('cabinet');
-                } else {
-                  setStudentView(ageAlreadySaved ? 'register' : 'age-verify');
+                  scrollTop();
+                }}
+              />
+            )}
+
+            {studentView === 'register' && (
+              <RegistrationPage
+                profile={state.studentProfile}
+                existingInns={state.applications.map((a) => a.inn)}
+                onBack={() => {
+                  setStudentView('home');
+                  scrollTop();
+                }}
+                onSubmit={handleRegistrationSubmit}
+              />
+            )}
+
+            {studentView === 'age-verify' && (
+              <AgeVerificationPage
+                profile={state.studentProfile}
+                onBack={() => {
+                  setStudentView(isRepeatEnrollment ? 'cabinet' : 'register');
+                  scrollTop();
+                }}
+                onContinue={handleAgeVerificationContinue}
+              />
+            )}
+
+            {studentView === 'courses' && (
+              <CourseSelectionPage
+                groups={state.groups}
+                openGroupIds={state.groups
+                  .filter((g) => hasOpenApplication(state.applications, state.studentProfile.inn, g.id))
+                  .map((g) => g.id)}
+                studentAge={studentAge}
+                studentName={state.studentProfile.fullName}
+                isRepeatEnrollment={isRepeatEnrollment}
+                selectedGroupId={state.selectedGroupId}
+                onSelectGroup={(groupId) =>
+                  setState((prev) => ({ ...prev, selectedGroupId: groupId }))
                 }
-                scrollTop();
-              }}
-              onContinue={() => {
-                setStudentView('payment');
-                scrollTop();
-              }}
-            />
-          )}
+                onBack={() => {
+                  const ageAlreadySaved =
+                    state.studentProfile.ageVerificationMethod === 'tunduk' ||
+                    state.studentProfile.ageVerificationMethod === 'document';
+                  if (isRepeatEnrollment) {
+                    setStudentView('cabinet');
+                  } else {
+                    setStudentView(ageAlreadySaved ? 'register' : 'age-verify');
+                  }
+                  scrollTop();
+                }}
+                onContinue={() => {
+                  setStudentView('payment');
+                  scrollTop();
+                }}
+              />
+            )}
 
-          {studentView === 'payment' && (
-            <BankPaymentPage
-              group={selectedGroup}
-              studentName={state.studentProfile.fullName || activeApplication.studentName}
-              studentInn={state.studentProfile.inn || activeApplication.inn}
-              onBack={() => {
-                setStudentView('courses');
-                scrollTop();
-              }}
-              onSubmitApplication={handleSubmitApplication}
-            />
-          )}
+            {studentView === 'payment' && selectedGroup && (
+              <BankPaymentPage
+                group={selectedGroup}
+                studentName={state.studentProfile.fullName || activeApplication.studentName}
+                studentInn={state.studentProfile.inn || activeApplication.inn}
+                onBack={() => {
+                  setStudentView('courses');
+                  scrollTop();
+                }}
+                onSubmitApplication={handleSubmitApplication}
+              />
+            )}
 
-          {studentView === 'cabinet' && (
-            <StudentCabinetPage
-              allApplications={state.applications}
-              activeApplication={activeApplication}
-              onSelectApplication={(id) =>
-                setState((prev) => ({ ...prev, activeApplicationId: id }))
-              }
-              onEnrollNext={handleEnrollNextFromCabinet}
-              onGoToHome={handleGoHome}
-            />
-          )}
-        </>
-      ) : adminView === 'applications' ? (
-        <AdminApplicationsPage
-          applications={state.applications}
-          groups={state.groups}
-          unknownPayments={state.unknownPayments}
-          lastMatchSummary={state.lastMatchSummary}
-          onUploadPayments={handleUploadPayments}
-          onLoadSampleStatement={handleLoadSampleStatement}
-          onToggleAgeVerified={handleToggleAgeVerified}
-          onSetEnrollmentStatus={handleSetEnrollmentStatus}
-          onMarkCoursePassed={handleMarkCoursePassed}
-          onOpenStudentCabinet={handleOpenStudentCabinetFromAdmin}
-          onOpenGroups={() => {
-            setAdminView('groups');
-            scrollTop();
-          }}
-        />
-      ) : (
-        <AdminGroupsPage
-          groups={state.groups}
-          onSaveGroup={handleSaveGroup}
-          onAddGroup={handleAddGroup}
-          onBackToApplications={() => {
-            setAdminView('applications');
-            scrollTop();
-          }}
-        />
-      )}
+            {studentView === 'cabinet' && (
+              <StudentCabinetPage
+                allApplications={state.applications}
+                activeApplication={activeApplication}
+                onSelectApplication={(id) =>
+                  setState((prev) => ({ ...prev, activeApplicationId: id }))
+                }
+                onEnrollNext={handleEnrollNextFromCabinet}
+                onGoToHome={handleGoHome}
+              />
+            )}
+          </>
+        ) : adminView === 'applications' ? (
+          <AdminApplicationsPage
+            applications={state.applications}
+            groups={state.groups}
+            unknownPayments={getUnknownPayments(state.payments, state.applications)}
+            lastMatchSummary={state.lastMatchSummary}
+            onUploadPayments={handleUploadPayments}
+            onLoadSampleStatement={handleLoadSampleStatement}
+            onToggleAgeVerified={handleToggleAgeVerified}
+            onSetEnrollmentStatus={handleSetEnrollmentStatus}
+            onMarkCoursePassed={handleMarkCoursePassed}
+            onOpenStudentCabinet={handleOpenStudentCabinetFromAdmin}
+            onOpenGroups={() => {
+              setAdminView('groups');
+              scrollTop();
+            }}
+          />
+        ) : (
+          <AdminGroupsPage
+            groups={state.groups}
+            onSaveGroup={handleSaveGroup}
+            onAddGroup={handleAddGroup}
+            onBackToApplications={() => {
+              setAdminView('applications');
+              scrollTop();
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

@@ -64,9 +64,9 @@ export function StudentCabinetPage({
                 icon: Hourglass,
               }
             : {
-                bg: 'bg-light-error-container text-light-on-error-container',
+                bg: 'bg-warning-container text-on-warning-container',
                 label: 'Ожидает оплаты',
-                icon: XCircle,
+                icon: Clock,
               };
 
   const BadgeIcon = statusBadge.icon;
@@ -113,7 +113,7 @@ export function StudentCabinetPage({
             Показать ученика (демо):
           </span>
           <select
-            value={activeApplication.id}
+            value={demoStudents.find((a) => a.inn === activeApplication.inn)?.id}
             onChange={(e) => onSelectApplication(e.target.value)}
             className="rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
           >
@@ -127,7 +127,10 @@ export function StudentCabinetPage({
       </section>
 
       {/* Current Course Card + Timeline */}
-      <section className="flex flex-col gap-gutter-lg">
+      <section
+        key={activeApplication.id}
+        className="flex flex-col gap-gutter-lg animate-notice-enter"
+      >
         <article className="flex flex-col gap-gutter-lg rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-gutter-sm">
             <div className="flex flex-col gap-1">

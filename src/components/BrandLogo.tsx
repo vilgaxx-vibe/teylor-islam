@@ -17,7 +17,8 @@ export function BrandLogo({ size = 'md', onClick }: BrandLogoProps) {
         <img
           src={INSTITUTE_LOGO_URL}
           alt="Логотип Taylor Institute"
-          referrerPolicy="no-referrer"
+          width={256}
+          height={256}
           onError={() => setImgError(true)}
           className={`${iconSize} rounded-full object-cover shrink-0 border border-light-outline-variant/60`}
         />

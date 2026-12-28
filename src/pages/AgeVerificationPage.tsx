@@ -8,6 +8,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { Modal } from '../components/Modal';
 import { StepProgress } from '../components/StepProgress';
 import { AgeVerificationMethod, StudentProfile } from '../types';
 import { formatAgeRu, parseKyrgyzInn } from '../utils/format';
@@ -224,7 +225,7 @@ export function AgeVerificationPage({
         </div>
 
         {showErrorDemo && (
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-md bg-light-surface border border-light-outline-variant">
+          <div className="animate-notice-enter grid grid-cols-2 gap-1 p-1 rounded-md bg-light-surface border border-light-outline-variant">
             <button
               type="button"
               onClick={() => {
@@ -258,116 +259,121 @@ export function AgeVerificationPage({
       </section>
 
       {/* Simulated consent modal in Taylor Institute's own style */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-light-on-background/40 px-4 py-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="tunduk-sim-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isLoading) setModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-lg">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex flex-col gap-1">
-                <span className="font-body text-label-sm text-warning font-bold">
-                  Имитация. Настоящий Тундук не подключён
-                </span>
-                <h2
-                  id="tunduk-sim-title"
-                  className="font-headline text-headline-md text-light-primary"
-                >
-                  Передача данных в школу
-                </h2>
-              </div>
-              {!isLoading && (
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  aria-label="Закрыть окно"
-                  className="w-9 h-9 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container"
-                >
-                  <X className="w-5 h-5" aria-hidden="true" />
-                </button>
-              )}
+      <Modal
+        open={modalOpen}
+        onBackdropClick={() => {
+          if (!isLoading) setModalOpen(false);
+        }}
+        labelledBy="tunduk-sim-title"
+        className="gap-gutter-lg"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="font-body text-label-sm text-warning font-bold">
+              Имитация. Настоящий Тундук не подключён
+            </span>
+            <h2
+              id="tunduk-sim-title"
+              className="font-headline text-headline-md text-light-primary"
+            >
+              Передача данных в школу
+            </h2>
+          </div>
+          {!isLoading && (
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              aria-label="Закрыть окно"
+              className="w-9 h-9 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {/* Данные остаются под индикатором, чтобы окно не меняло высоту */}
+        <div className="relative">
+          {isLoading && (
+            <div
+              role="status"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-center animate-fade-in"
+            >
+              <Loader2
+                className="w-8 h-8 text-light-primary animate-spin"
+                aria-hidden="true"
+              />
+              <span className="font-body text-body-md text-light-on-surface">
+                Проверяем дату рождения и ИНН…
+              </span>
+            </div>
+          )}
+          <div
+            inert={isLoading}
+            className={`flex flex-col gap-gutter-lg transition-opacity ${
+              isLoading ? 'opacity-0' : ''
+            }`}
+          >
+            <div className="flex flex-col gap-2">
+              <p className="font-body text-label-md text-light-on-surface-variant">
+                Какие данные получит школа Taylor Institute:
+              </p>
+              <dl className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-3">
+                <div className="flex flex-col gap-0.5">
+                  <dt className="font-body text-label-sm text-light-on-surface-variant">
+                    Фамилия и имя
+                  </dt>
+                  <dd className="font-title text-title-md text-light-on-surface">
+                    {profile.fullName || 'Садыков Амир'}
+                  </dd>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <dt className="font-body text-label-sm text-light-on-surface-variant">
+                    Дата рождения
+                  </dt>
+                  <dd className="font-body text-body-md text-light-on-surface tabular-nums">
+                    {birthDate} ({formatAgeRu(age)})
+                  </dd>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <dt className="font-body text-label-sm text-light-on-surface-variant">
+                    ИНН
+                  </dt>
+                  <dd className="font-mono text-mono-md text-light-primary tabular-nums">
+                    {profile.inn}
+                  </dd>
+                </div>
+                {isUnder14 && parentName.trim() && (
+                  <div className="flex flex-col gap-0.5 border-t border-light-outline-variant pt-2.5">
+                    <dt className="font-body text-label-sm text-light-on-surface-variant">
+                      Подтверждает родитель
+                    </dt>
+                    <dd className="font-body text-body-md text-light-on-surface">
+                      {parentName.trim()}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </div>
 
-            {isLoading ? (
-              <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-                <Loader2
-                  className="w-8 h-8 text-light-primary animate-spin"
-                  aria-hidden="true"
-                />
-                <span className="font-body text-body-md text-light-on-surface">
-                  Проверяем дату рождения и ИНН…
-                </span>
-              </div>
-            ) : (
-              <>
-                <div className="flex flex-col gap-2">
-                  <p className="font-body text-label-md text-light-on-surface-variant">
-                    Какие данные получит школа Taylor Institute:
-                  </p>
-                  <dl className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-md flex flex-col gap-3">
-                    <div className="flex flex-col gap-0.5">
-                      <dt className="font-body text-label-sm text-light-on-surface-variant">
-                        Фамилия и имя
-                      </dt>
-                      <dd className="font-title text-title-md text-light-on-surface">
-                        {profile.fullName || 'Садыков Амир'}
-                      </dd>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <dt className="font-body text-label-sm text-light-on-surface-variant">
-                        Дата рождения
-                      </dt>
-                      <dd className="font-body text-body-md text-light-on-surface tabular-nums">
-                        {birthDate} ({formatAgeRu(age)})
-                      </dd>
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <dt className="font-body text-label-sm text-light-on-surface-variant">
-                        ИНН
-                      </dt>
-                      <dd className="font-mono text-mono-md text-light-primary tabular-nums">
-                        {profile.inn}
-                      </dd>
-                    </div>
-                    {isUnder14 && parentName.trim() && (
-                      <div className="flex flex-col gap-0.5 border-t border-light-outline-variant pt-2.5">
-                        <dt className="font-body text-label-sm text-light-on-surface-variant">
-                          Подтверждает родитель
-                        </dt>
-                        <dd className="font-body text-body-md text-light-on-surface">
-                          {parentName.trim()}
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setModalOpen(false)}
-                    className="inline-flex items-center justify-center rounded-md border border-light-primary bg-light-surface text-light-primary px-gutter-md py-3 font-body text-label-lg hover:bg-light-primary-container transition-colors"
-                  >
-                    Отмена
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleAllow}
-                    className="inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-label-lg hover:opacity-90 transition-opacity"
-                  >
-                    Разрешить
-                  </button>
-                </div>
-              </>
-            )}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="inline-flex items-center justify-center rounded-md border border-light-primary bg-light-surface text-light-primary px-gutter-md py-3 font-body text-label-lg hover:bg-light-primary-container transition-colors"
+              >
+                Отмена
+              </button>
+              <button
+                type="button"
+                onClick={handleAllow}
+                className="inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-3 font-body text-label-lg hover:opacity-90 transition-opacity"
+              >
+                Разрешить
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      </Modal>
     </main>
   );
 }
