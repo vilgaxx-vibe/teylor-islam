@@ -64,9 +64,9 @@ export function StudentCabinetPage({
                 icon: Hourglass,
               }
             : {
-                bg: 'bg-light-error-container text-light-on-error-container',
+                bg: 'bg-warning-container text-on-warning-container',
                 label: 'Ожидает оплаты',
-                icon: XCircle,
+                icon: Clock,
               };
 
   const BadgeIcon = statusBadge.icon;
