@@ -1,3 +1,5 @@
+export const INSTITUTE_LOGO_URL = '/src/assets/images/taylor_logo.jpg';
+
 export const HERO_CLASSROOM_URL = '/src/assets/images/taylor_classroom_hero_1798445401814.jpg';
 
 export const BANK_DETAILS = {

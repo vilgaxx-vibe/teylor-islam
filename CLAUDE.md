@@ -35,7 +35,7 @@ React 19, TypeScript, Vite 8, Tailwind 4 (токены в `src/index.css`, фа�
 - `src/types.ts` — типы (`Application`, `CourseGroup`, `DemoState`)
 - `src/data/initialData.ts` — 8 вымышленных учеников, 3 группы, пример выписки
 - `src/utils/excelReconcile.ts` — чтение .xlsx, история платежей, поиск оплат по ИНН
-- `src/utils/format.ts` — разбор ИНН, возраст, маска ИНН, суммы, реквизиты
+- `src/utils/format.ts` — разбор ИНН, возраст, маска ИНН, суммы, реквизиты, путь к логотипу
 - `src/utils/groups.ts` — можно ли записаться в группу: возраст, места, повторная заявка
 - `src/pages/` — экраны: Home, Registration, AgeVerification, CourseSelection, BankPayment, StudentCabinet, AdminApplications, AdminGroups
 - `src/components/` — шапка с переключателем ролей (`DemoChrome`), логотип, шаги записи
@@ -66,7 +66,6 @@ React 19, TypeScript, Vite 8, Tailwind 4 (токены в `src/index.css`, фа�
 
 Не чини без просьбы. Если задача касается этого места, учитывай. Исправил — удали строку отсюда.
 
-- **Нет настоящего логотипа.** Старая ссылка вела на закрытую страницу Google, вместо логотипа стоит «TI» (`BrandLogo.tsx`). Нужен файл от школы.
 - **Переплату и двойную оплату нельзя закрыть.** Заявка остаётся в «Нужно проверить», кнопки «возврат сделан» нет, поэтому подтвердить её нельзя.
 
 ## Что может быть дальше
