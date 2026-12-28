@@ -1,6 +1,3 @@
-export const INSTITUTE_LOGO_URL =
-  'https://lh3.googleusercontent.com/aida/ALJJyrDtrTdAcdRbWN5vZ6_lMax1Sj4O9Nh9WVCnrh8UWkW4cqNjt5zerLGWmSRWUvFtIOkSHcEmD-9J0dR6xVEPEJrvtrGHid4_9iRaUNRQ1GGMjnQBAkLUIx3pfpFLP_SNf6icUinSoE429FmeBYRkOmG-XKO7IdQEp7lMxRSz9p1zsfkEBt1hH3vBltuks0C_vJ_ZzWc7l3bzc_IOblhhG4nPmhZQ-RX4tnu3hzvAg4HmdnUWl53yDhoPrGY';
-
 export const HERO_CLASSROOM_URL = '/src/assets/images/taylor_classroom_hero_1798445401814.jpg';
 
 export const BANK_DETAILS = {
@@ -9,16 +6,19 @@ export const BANK_DETAILS = {
   account: '1091800045210984',
 };
 
-const REFERENCE_DATE = new Date(2026, 11, 28);
-
 export function formatSom(amount: number): string {
-  return `${Math.round(amount).toLocaleString('ru-RU').replace(/,/g, ' ')} сом`;
+  return `${amount.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} сом`;
 }
 
 export function maskInn(inn: string): string {
   const digits = inn.replace(/\D/g, '');
   if (digits.length < 5) return inn;
   return `${digits[0]}${'*'.repeat(Math.max(4, digits.length - 5))}${digits.slice(-4)}`;
+}
+
+/** Прячет все 14-значные ИНН внутри текста, например в назначении платежа. */
+export function maskInnInText(text: string): string {
+  return text.replace(/(?<!\d)\d{14}(?!\d)/g, (inn) => maskInn(inn));
 }
 
 export function pluralizeRu(n: number, one: string, few: string, many: string): string {
@@ -81,6 +81,7 @@ export function parseKyrgyzInn(raw: string): InnParseResult {
     };
   }
 
+  const today = new Date();
   const day = Number(digits.slice(1, 3));
   const month = Number(digits.slice(3, 5));
   const year = Number(digits.slice(5, 9));
@@ -94,7 +95,7 @@ export function parseKyrgyzInn(raw: string): InnParseResult {
     };
   }
 
-  if (year < 1930 || year > REFERENCE_DATE.getFullYear()) {
+  if (year < 1930 || year > today.getFullYear()) {
     return {
       valid: false,
       age: null,
@@ -119,9 +120,9 @@ export function parseKyrgyzInn(raw: string): InnParseResult {
     };
   }
 
-  let age = REFERENCE_DATE.getFullYear() - year;
-  const monthDiff = REFERENCE_DATE.getMonth() - (month - 1);
-  if (monthDiff < 0 || (monthDiff === 0 && REFERENCE_DATE.getDate() < day)) {
+  let age = today.getFullYear() - year;
+  const monthDiff = today.getMonth() - (month - 1);
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
     age -= 1;
   }
 
@@ -140,8 +141,9 @@ export function parseKyrgyzInn(raw: string): InnParseResult {
 }
 
 export function extractInn14(text: string): string | null {
-  const match = text.match(/(?<!\d)(\d{14})(?!\d)/);
-  return match ? match[1] : null;
+  const candidates = text.match(/(?<!\d)\d{14}(?!\d)/g) ?? [];
+  // В назначении может стоять и другой 14-значный номер: берём тот, что похож на ИНН
+  return candidates.find((value) => parseKyrgyzInn(value).valid) ?? candidates[0] ?? null;
 }
 
 export function extractFirstName(fullName: string): string {

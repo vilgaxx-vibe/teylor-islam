@@ -43,12 +43,13 @@ export interface BankPaymentRecord {
   extractedInn: string | null;
 }
 
-export interface UnknownPayment {
-  id: string;
-  date: string;
-  amount: number;
-  purpose: string;
-  extractedInn: string | null;
+/** Платёж в истории: сохраняется после загрузки каждой выписки. */
+export interface StoredPayment extends BankPaymentRecord {
+  /** Заявка, к которой отнесён платёж. null — «Неизвестные платежи». */
+  applicationId: string | null;
+}
+
+export interface UnknownPayment extends BankPaymentRecord {
   reason: string;
 }
 
@@ -82,15 +83,18 @@ export interface MatchSummary {
   matchedExact: number;
   matchedReview: number;
   unknownCount: number;
+  /** Строки, которые уже были в загруженных ранее выписках. */
+  skippedCount: number;
   processedAt: string;
 }
 
 export interface DemoState {
   groups: CourseGroup[];
   applications: Application[];
-  unknownPayments: UnknownPayment[];
+  payments: StoredPayment[];
   lastMatchSummary: MatchSummary | null;
   studentProfile: StudentProfile;
+  /** Пустая строка — курс ещё не выбран. */
   selectedGroupId: string;
   activeApplicationId: string | null;
 }

@@ -25,6 +25,9 @@ export function AdminGroupsPage({
   const [room, setRoom] = useState(selectedGroup?.room ?? '');
   const [capacity, setCapacity] = useState(String(selectedGroup?.capacity ?? 12));
   const [price, setPrice] = useState(String(selectedGroup?.price ?? 4800));
+  const [minAge, setMinAge] = useState(String(selectedGroup?.minAge ?? 10));
+  const [maxAge, setMaxAge] = useState(String(selectedGroup?.maxAge ?? 18));
+  const [saveError, setSaveError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -36,6 +39,8 @@ export function AdminGroupsPage({
   const [newRoom, setNewRoom] = useState('Кабинет 205');
   const [newCapacity, setNewCapacity] = useState('12');
   const [newPrice, setNewPrice] = useState('5500');
+  const [newMinAge, setNewMinAge] = useState('10');
+  const [newMaxAge, setNewMaxAge] = useState('18');
   const [addError, setAddError] = useState('');
 
   useEffect(() => {
@@ -46,12 +51,24 @@ export function AdminGroupsPage({
     setRoom(selectedGroup.room);
     setCapacity(String(selectedGroup.capacity));
     setPrice(String(selectedGroup.price));
-    setSavedNotice(false);
+    setMinAge(String(selectedGroup.minAge));
+    setMaxAge(String(selectedGroup.maxAge));
   }, [selectedGroup]);
+
+  // Отдельно от полей: иначе сохранение сразу прячет надпись «Расписание сохранено»
+  useEffect(() => {
+    setSavedNotice(false);
+    setSaveError('');
+  }, [selectedId]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedGroup) return;
+    if (Number(minAge) > Number(maxAge)) {
+      setSaveError('Возраст «от» не может быть больше возраста «до».');
+      return;
+    }
+    setSaveError('');
     const parsedCapacity = Math.max(selectedGroup.enrolled, Math.max(1, Number(capacity) || 12));
     const parsedPrice = Math.max(0, Number(price) || selectedGroup.price);
 
@@ -63,6 +80,8 @@ export function AdminGroupsPage({
       room: room.trim() || selectedGroup.room,
       capacity: parsedCapacity,
       price: parsedPrice,
+      minAge: Number(minAge),
+      maxAge: Number(maxAge),
     });
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 2200);
@@ -72,6 +91,10 @@ export function AdminGroupsPage({
     e.preventDefault();
     if (newName.trim().length < 2) {
       setAddError('Введите название курса.');
+      return;
+    }
+    if (Number(newMinAge) > Number(newMaxAge)) {
+      setAddError('Возраст «от» не может быть больше возраста «до».');
       return;
     }
     const createdId = onAddGroup({
@@ -84,8 +107,8 @@ export function AdminGroupsPage({
       capacity: Math.max(1, Number(newCapacity) || 12),
       enrolled: 0,
       price: Math.max(0, Number(newPrice) || 4500),
-      minAge: 10,
-      maxAge: 18,
+      minAge: Number(newMinAge),
+      maxAge: Number(newMaxAge),
     });
     setSelectedId(createdId);
     setShowAddModal(false);
@@ -273,9 +296,36 @@ export function AdminGroupsPage({
                 </label>
               </div>
 
+              <div className="grid grid-cols-2 gap-gutter-md">
+                <label className="flex flex-col gap-2">
+                  <span className="font-body text-label-md text-light-on-surface">Возраст от</span>
+                  <input
+                    type="number"
+                    min={4}
+                    max={95}
+                    required
+                    value={minAge}
+                    onChange={(e) => setMinAge(e.target.value)}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-2">
+                  <span className="font-body text-label-md text-light-on-surface">Возраст до</span>
+                  <input
+                    type="number"
+                    min={4}
+                    max={95}
+                    required
+                    value={maxAge}
+                    onChange={(e) => setMaxAge(e.target.value)}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  />
+                </label>
+              </div>
+
               <label className="flex flex-col gap-2">
                 <span className="font-body text-label-md text-light-on-surface">
-                  Стоимость в месяц (сом)
+                  Стоимость курса (сом)
                 </span>
                 <input
                   type="number"
@@ -286,6 +336,12 @@ export function AdminGroupsPage({
                   className="w-full rounded border border-light-outline-variant bg-light-surface px-4 py-3 font-body text-body-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
                 />
               </label>
+
+              {saveError && (
+                <p role="alert" className="font-body text-label-sm text-light-error">
+                  {saveError}
+                </p>
+              )}
 
               <button
                 type="submit"
@@ -418,6 +474,33 @@ export function AdminGroupsPage({
                     step={100}
                     value={newPrice}
                     onChange={(e) => setNewPrice(e.target.value)}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-body text-label-md text-light-on-surface">Возраст от</span>
+                  <input
+                    type="number"
+                    min={4}
+                    max={95}
+                    required
+                    value={newMinAge}
+                    onChange={(e) => setNewMinAge(e.target.value)}
+                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-body text-label-md text-light-on-surface">Возраст до</span>
+                  <input
+                    type="number"
+                    min={4}
+                    max={95}
+                    required
+                    value={newMaxAge}
+                    onChange={(e) => setNewMaxAge(e.target.value)}
                     className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
                   />
                 </label>

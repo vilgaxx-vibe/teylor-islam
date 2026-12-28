@@ -113,7 +113,7 @@ export function StudentCabinetPage({
             Показать ученика (демо):
           </span>
           <select
-            value={activeApplication.id}
+            value={demoStudents.find((a) => a.inn === activeApplication.inn)?.id}
             onChange={(e) => onSelectApplication(e.target.value)}
             className="rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-body text-label-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
           >

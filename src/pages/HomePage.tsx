@@ -188,7 +188,7 @@ export function HomePage({ groups, onStartEnrollment, onOpenCabinet }: HomePageP
                   </div>
                   <div className="flex items-center justify-between pt-gutter-md border-t border-light-outline-variant">
                     <span className="font-title text-title-md text-light-on-surface tabular-nums">
-                      {formatSom(group.price)} / мес
+                      {formatSom(group.price)} за курс
                     </span>
                     <span
                       className={`font-body text-label-md tabular-nums ${
@@ -212,7 +212,7 @@ export function HomePage({ groups, onStartEnrollment, onOpenCabinet }: HomePageP
             <span className="font-title text-title-md text-light-primary">Taylor Institute</span>
             <span className="font-body text-body-md text-light-on-surface-variant flex items-center gap-2">
               <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>г. Бишкек, ул. Токтогула, 125 (демо-адрес)</span>
+              <span>г. Ош, ул. Токтогула, 125 (демо-адрес)</span>
             </span>
           </div>
 

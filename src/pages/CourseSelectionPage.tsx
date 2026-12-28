@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { StepProgress } from '../components/StepProgress';
 import { CourseGroup } from '../types';
 import { formatAgeRu, formatSeatsRu, formatSom } from '../utils/format';
+import { isAgeSuitable, isGroupFull } from '../utils/groups';
 
 interface CourseSelectionPageProps {
   groups: CourseGroup[];
+  /** Группы, куда у ученика уже есть открытая заявка. */
+  openGroupIds: string[];
   studentAge: number;
   studentName?: string;
   isRepeatEnrollment?: boolean;
@@ -16,6 +20,7 @@ interface CourseSelectionPageProps {
 
 export function CourseSelectionPage({
   groups,
+  openGroupIds,
   studentAge,
   studentName,
   isRepeatEnrollment = false,
@@ -24,9 +29,33 @@ export function CourseSelectionPage({
   onBack,
   onContinue,
 }: CourseSelectionPageProps) {
+  const [showError, setShowError] = useState(false);
+
+  const suitableGroups = groups.filter((g) => isAgeSuitable(g, studentAge));
+  const isAvailable = (g: CourseGroup) => !isGroupFull(g) && !openGroupIds.includes(g.id);
+  const hasAvailable = suitableGroups.some(isAvailable);
+
+  const requestedGroup = groups.find((g) => g.id === selectedGroupId);
+  const canContinue =
+    requestedGroup !== undefined &&
+    isAgeSuitable(requestedGroup, studentAge) &&
+    isAvailable(requestedGroup);
+  const requestedLabel = requestedGroup ? `${requestedGroup.name} ${requestedGroup.level}` : '';
+  const requestedProblem =
+    !requestedGroup || canContinue
+      ? null
+      : !isAgeSuitable(requestedGroup, studentAge)
+        ? `Группа «${requestedLabel}» не подходит по возрасту: она для ${requestedGroup.minAge}–${requestedGroup.maxAge} лет.`
+        : openGroupIds.includes(requestedGroup.id)
+          ? `В группу «${requestedLabel}» заявка уже отправлена.`
+          : `В группе «${requestedLabel}» закончились места.`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedGroupId) return;
+    if (!canContinue) {
+      setShowError(true);
+      return;
+    }
     onContinue();
   };
 
@@ -54,23 +83,43 @@ export function CourseSelectionPage({
         </div>
       )}
 
+      {requestedProblem && (
+        <div
+          role="status"
+          className="rounded-lg bg-warning-container text-on-warning-container px-gutter-md py-3 font-body text-body-md"
+        >
+          {requestedProblem}
+          {hasAvailable && ' Выберите другую группу.'}
+        </div>
+      )}
+
       {/* Course Options */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-lg">
         <fieldset className="flex flex-col gap-gutter-md">
           <legend className="font-body text-body-md text-light-on-surface-variant mb-2">
-            Подобраны группы для возраста {formatAgeRu(studentAge)}
+            {suitableGroups.length > 0
+              ? `Подобраны группы для возраста: ${formatAgeRu(studentAge)}`
+              : `Возраст: ${formatAgeRu(studentAge)}`}
           </legend>
 
-          {groups.map((group) => {
+          {!hasAvailable && (
+            <p className="rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-lg font-body text-body-md text-light-on-surface-variant">
+              Сейчас нет свободных групп для этого возраста. Свяжитесь со школой, чтобы узнать о
+              новом наборе.
+            </p>
+          )}
+
+          {suitableGroups.map((group) => {
             const freeSeats = Math.max(0, group.capacity - group.enrolled);
-            const isSelected = group.id === selectedGroupId;
-            const isFull = freeSeats <= 0;
+            const isFull = isGroupFull(group);
+            const isDisabled = !isAvailable(group);
+            const isSelected = group.id === selectedGroupId && !isDisabled;
 
             return (
               <label
                 key={group.id}
                 className={`flex items-start gap-gutter-md rounded-lg p-gutter-lg transition-colors ${
-                  isFull
+                  isDisabled
                     ? 'border border-light-outline-variant bg-light-surface-container/60 opacity-60 cursor-not-allowed'
                     : isSelected
                       ? 'border-2 border-light-primary bg-light-surface-container-low cursor-pointer'
@@ -82,8 +131,11 @@ export function CourseSelectionPage({
                   name="course"
                   value={group.id}
                   checked={isSelected}
-                  disabled={isFull}
-                  onChange={() => onSelectGroup(group.id)}
+                  disabled={isDisabled}
+                  onChange={() => {
+                    setShowError(false);
+                    onSelectGroup(group.id);
+                  }}
                   className="mt-1 h-5 w-5 border-light-outline accent-light-primary focus:ring-light-primary shrink-0"
                 />
                 <div className="flex-1 flex flex-col gap-gutter-sm min-w-0">
@@ -100,14 +152,18 @@ export function CourseSelectionPage({
                   </p>
                   <div className="flex items-center justify-between pt-2 border-t border-light-outline-variant">
                     <span className="font-title text-title-md text-light-on-surface tabular-nums">
-                      {formatSom(group.price)} / мес
+                      {formatSom(group.price)} за курс
                     </span>
                     <span
                       className={`font-body text-label-md tabular-nums ${
                         isFull ? 'text-light-error' : 'text-light-primary'
                       }`}
                     >
-                      {isFull ? 'Мест нет' : formatSeatsRu(freeSeats)}
+                      {openGroupIds.includes(group.id)
+                        ? 'Заявка отправлена'
+                        : isFull
+                          ? 'Мест нет'
+                          : formatSeatsRu(freeSeats)}
                     </span>
                   </div>
                 </div>
@@ -116,10 +172,17 @@ export function CourseSelectionPage({
           })}
         </fieldset>
 
+        {showError && !canContinue && (
+          <p role="alert" className="font-body text-label-sm text-light-error">
+            Выберите группу, чтобы перейти к оплате.
+          </p>
+        )}
+
         {/* Main Button */}
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-xl py-4 font-body text-label-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
+          disabled={!hasAvailable}
+          className="disabled:opacity-60 disabled:cursor-not-allowed w-full inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-xl py-4 font-body text-label-lg transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2"
         >
           Перейти к оплате
         </button>

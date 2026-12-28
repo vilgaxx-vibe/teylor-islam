@@ -3,8 +3,10 @@ import {
   BankPaymentRecord,
   CourseGroup,
   DemoState,
+  StoredPayment,
   StudentProfile,
 } from '../types';
+import { extractInn14, parseKyrgyzInn } from '../utils/format';
 
 export const FICTIONAL_EXAMPLE_PROFILES: StudentProfile[] = [
   {
@@ -182,10 +184,10 @@ export const INITIAL_APPLICATIONS: Application[] = [
     courseLevel: 'A1',
     scheduleLabel: 'Пн и Ср, 15:00 – 16:30',
     amountDue: 4500,
-    amountPaid: 9000,
-    paymentCount: 2,
-    paymentStatus: 'pending',
-    paymentReason: 'Оплата поступила дважды (2 перевода по 4 500 сом)',
+    amountPaid: 4500,
+    paymentCount: 1,
+    paymentStatus: 'paid',
+    paymentReason: null,
     enrollmentStatus: 'pending',
     ageVerified: false,
     ageVerificationMethod: 'none',
@@ -260,16 +262,57 @@ export const INITIAL_APPLICATIONS: Application[] = [
   },
 ];
 
-export const SAMPLE_BANK_PAYMENTS: Array<Omit<BankPaymentRecord, 'id' | 'extractedInn'>> = [
+type SamplePayment = Pick<BankPaymentRecord, 'date' | 'amount' | 'purpose'>;
+
+/** Платежи, уже найденные в прошлых выписках. Суммы совпадают с INITIAL_APPLICATIONS. */
+const INITIAL_PAYMENTS: Array<SamplePayment & { applicationId: string }> = [
   {
-    date: '28.12.2026',
+    applicationId: 'app-2',
+    date: '20.12.2026',
+    amount: 4500,
+    purpose: 'Оплата за курс A1, ИНН 10809201403920 Касымова Малика',
+  },
+  {
+    applicationId: 'app-4',
+    date: '24.12.2026',
     amount: 4800,
+    purpose: 'Оплата за курс A2, ИНН 11507201105107',
+  },
+  {
+    applicationId: 'app-1',
+    date: '27.12.2026',
+    amount: 4500,
     purpose: 'Оплата за курс A2, ИНН 21405201200481 Асанов Айбек',
   },
   {
-    date: '28.12.2026',
+    applicationId: 'app-5',
+    date: '27.12.2026',
     amount: 4500,
     purpose: 'За обучение английскому, ИНН 20411201306392',
+  },
+  {
+    applicationId: 'app-7',
+    date: '27.12.2026',
+    amount: 4500,
+    purpose: 'Оплата за обучение ИНН 21106201204118',
+  },
+  {
+    applicationId: 'app-8',
+    date: '27.12.2026',
+    amount: 5000,
+    purpose: 'Курс A2, ИНН 12612201105832 Осмонова С.',
+  },
+];
+
+/**
+ * Следующая выписка: доплата, повторная оплата, неверная сумма, два неизвестных
+ * платежа и одна строка, которая уже была в прошлой выписке.
+ */
+export const SAMPLE_BANK_PAYMENTS: SamplePayment[] = [
+  {
+    date: '28.12.2026',
+    amount: 300,
+    purpose: 'Доплата за курс A2, ИНН 21405201200481 Асанов Айбек',
   },
   {
     date: '28.12.2026',
@@ -282,7 +325,7 @@ export const SAMPLE_BANK_PAYMENTS: Array<Omit<BankPaymentRecord, 'id' | 'extract
     purpose: 'Курс английского B1, ИНН 22103201008814 Токтосунов Д.',
   },
   {
-    date: '28.12.2026',
+    date: '27.12.2026',
     amount: 4500,
     purpose: 'Оплата за обучение ИНН 21106201204118',
   },
@@ -299,10 +342,19 @@ export const SAMPLE_BANK_PAYMENTS: Array<Omit<BankPaymentRecord, 'id' | 'extract
 ];
 
 export function createInitialDemoState(): DemoState {
+  const payments: StoredPayment[] = INITIAL_PAYMENTS.map((p, index) => ({
+    ...p,
+    id: `initial-${index}`,
+    extractedInn: extractInn14(p.purpose),
+  }));
+
   return {
     groups: INITIAL_GROUPS.map((g) => ({ ...g })),
-    applications: INITIAL_APPLICATIONS.map((a) => ({ ...a })),
-    unknownPayments: [],
+    applications: INITIAL_APPLICATIONS.map((a) => ({
+      ...a,
+      age: parseKyrgyzInn(a.inn).age ?? a.age,
+    })),
+    payments,
     lastMatchSummary: null,
     studentProfile: {
       inn: '',
@@ -312,7 +364,7 @@ export function createInitialDemoState(): DemoState {
       consent: false,
       ageVerificationMethod: 'none',
     },
-    selectedGroupId: 'a2',
+    selectedGroupId: '',
     activeApplicationId: 'app-1',
   };
 }

@@ -10,8 +10,10 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react';
+import { SAMPLE_BANK_PAYMENTS } from '../data/initialData';
 import {
   Application,
+  BankPaymentRecord,
   CourseGroup,
   EnrollmentStatus,
   MatchSummary,
@@ -19,14 +21,15 @@ import {
   UnknownPayment,
 } from '../types';
 import { downloadSampleExcelTemplate, readBankStatementXlsx } from '../utils/excelReconcile';
-import { formatAgeRu, formatSom, maskInn } from '../utils/format';
+import { formatAgeRu, formatSom, maskInn, maskInnInText } from '../utils/format';
+import { isGroupFull } from '../utils/groups';
 
 interface AdminApplicationsPageProps {
   applications: Application[];
   groups: CourseGroup[];
   unknownPayments: UnknownPayment[];
   lastMatchSummary: MatchSummary | null;
-  onUploadPayments: (payments: import('../types').BankPaymentRecord[], fileName: string) => void;
+  onUploadPayments: (payments: BankPaymentRecord[], fileName: string) => void;
   onLoadSampleStatement: () => void;
   onToggleAgeVerified: (applicationId: string) => void;
   onSetEnrollmentStatus: (applicationId: string, status: EnrollmentStatus) => void;
@@ -191,7 +194,7 @@ export function AdminApplicationsPage({
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <button
             type="button"
-            onClick={downloadSampleExcelTemplate}
+            onClick={() => downloadSampleExcelTemplate(SAMPLE_BANK_PAYMENTS)}
             className="font-body text-label-sm text-light-primary hover:underline underline-offset-4"
           >
             Скачать шаблон выписки .xlsx
@@ -205,7 +208,11 @@ export function AdminApplicationsPage({
               Файл <strong className="text-light-on-surface">{lastMatchSummary.fileName}</strong>{' '}
               обработан в {lastMatchSummary.processedAt}: точно — {lastMatchSummary.matchedExact},
               проверить — {lastMatchSummary.matchedReview}, неизвестных —{' '}
-              {lastMatchSummary.unknownCount}.
+              {lastMatchSummary.unknownCount}
+              {lastMatchSummary.skippedCount > 0 && (
+                <>, уже загружены ранее — {lastMatchSummary.skippedCount}</>
+              )}
+              .
             </div>
           )}
         </div>
@@ -421,7 +428,18 @@ export function AdminApplicationsPage({
                     app.ageVerificationMethod === 'tunduk' ||
                     app.ageVerificationMethod === 'document';
                   const isPaymentChecked = app.paymentStatus === 'paid';
-                  const canConfirm = isAgeConfirmed && isPaymentChecked && !isConfirmed;
+                  const group = groups.find((g) => g.id === app.groupId);
+                  const hasSeat = !group || !isGroupFull(group);
+                  const canConfirm =
+                    isAgeConfirmed && isPaymentChecked && hasSeat && !isConfirmed;
+                  const canMarkPassed = app.enrollmentStatus === 'confirmed';
+                  const isAgeLocked =
+                    app.ageVerificationMethod === 'document' &&
+                    applications.some(
+                      (a) =>
+                        a.inn === app.inn &&
+                        (a.enrollmentStatus === 'confirmed' || a.enrollmentStatus === 'passed')
+                    );
 
                   const ageMethodLabel =
                     app.ageVerificationMethod === 'tunduk'
@@ -436,11 +454,15 @@ export function AdminApplicationsPage({
                       ? 'bg-success-container text-on-success-container'
                       : 'bg-light-surface-container text-light-on-surface-variant';
 
-                  const confirmDisabledReason = !isAgeConfirmed
-                    ? 'Сначала подтвердите возраст'
-                    : !isPaymentChecked
-                      ? 'Сначала проверьте оплату («Оплачено»)'
-                      : undefined;
+                  const confirmDisabledReason = isConfirmed
+                    ? 'Запись уже подтверждена'
+                    : !isAgeConfirmed
+                      ? 'Сначала подтвердите возраст'
+                      : !isPaymentChecked
+                        ? 'Сначала проверьте оплату («Оплачено»)'
+                        : !hasSeat
+                          ? 'В группе нет свободных мест'
+                          : undefined;
 
                   return (
                     <tr
@@ -488,6 +510,12 @@ export function AdminApplicationsPage({
                               <input
                                 type="checkbox"
                                 checked={app.ageVerificationMethod === 'document'}
+                                disabled={isAgeLocked}
+                                title={
+                                  isAgeLocked
+                                    ? 'Нельзя снять отметку: запись уже подтверждена'
+                                    : undefined
+                                }
                                 onChange={() => onToggleAgeVerified(app.id)}
                                 className="h-4 w-4 rounded-sm border-light-outline accent-light-primary focus:ring-light-primary shrink-0"
                               />
@@ -500,7 +528,14 @@ export function AdminApplicationsPage({
                       </td>
 
                       <td className="px-gutter-md py-4 font-body text-body-md text-light-on-surface whitespace-nowrap">
-                        {app.courseLabel}
+                        <div className="flex flex-col">
+                          <span>{app.courseLabel}</span>
+                          {!hasSeat && !isConfirmed && (
+                            <span className="font-body text-label-sm text-light-error">
+                              Мест нет
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums whitespace-nowrap">
@@ -571,12 +606,19 @@ export function AdminApplicationsPage({
 
                           <button
                             type="button"
-                            disabled={app.coursePassed}
+                            disabled={!canMarkPassed}
+                            title={
+                              canMarkPassed || app.coursePassed
+                                ? undefined
+                                : 'Сначала подтвердите запись ученика'
+                            }
                             onClick={() => onMarkCoursePassed(app.id)}
                             className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-body text-label-md transition-colors ${
                               app.coursePassed
                                 ? 'border-light-outline-variant bg-success-container/50 text-on-success-container cursor-default'
-                                : 'border-light-primary bg-light-surface text-light-primary hover:bg-light-primary-container'
+                                : !canMarkPassed
+                                  ? 'border-light-outline-variant bg-light-surface-container text-light-on-surface-variant opacity-60 cursor-not-allowed'
+                                  : 'border-light-primary bg-light-surface text-light-primary hover:bg-light-primary-container'
                             }`}
                           >
                             <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -593,7 +635,8 @@ export function AdminApplicationsPage({
         </div>
         <p className="font-body text-label-sm text-light-on-surface-variant">
           Кнопка «Подтвердить» работает, только когда возраст подтверждён («Тундук (демо)» или
-          «По документу») и оплата проверена («Оплачено»).
+          «По документу»), оплата проверена («Оплачено») и в группе есть место. «Курс сдан» — только
+          для подтверждённых заявок.
         </p>
       </section>
 
@@ -652,7 +695,7 @@ export function AdminApplicationsPage({
                       {formatSom(payment.amount)}
                     </td>
                     <td className="px-gutter-md py-4 font-body text-body-md text-light-on-surface-variant min-w-[260px]">
-                      {payment.purpose}
+                      {maskInnInText(payment.purpose)}
                     </td>
                     <td className="px-gutter-md py-4 font-body text-label-md text-warning whitespace-nowrap">
                       {payment.reason}

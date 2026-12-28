@@ -3,9 +3,10 @@ import {
   Application,
   BankPaymentRecord,
   MatchSummary,
+  StoredPayment,
   UnknownPayment,
 } from '../types';
-import { extractInn14, formatSom } from './format';
+import { extractInn14, formatSom, pluralizeRu } from './format';
 
 function normalizeKey(value: unknown): string {
   return String(value ?? '')
@@ -14,14 +15,18 @@ function normalizeKey(value: unknown): string {
     .replace(/\s+/g, ' ');
 }
 
-function parseAmount(value: unknown): number {
-  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value);
-  const cleaned = String(value ?? '')
-    .replace(/\s/g, '')
-    .replace(/,/g, '.')
-    .replace(/[^\d.]/g, '');
-  const parsed = Number(cleaned);
-  return Number.isFinite(parsed) ? Math.round(parsed) : 0;
+/** Понимает «4 800», «4 800,00», «4,800.00», «4.800,00». Списания остаются отрицательными. */
+export function parseAmount(value: unknown): number {
+  const round = (n: number) => (Number.isFinite(n) ? Math.round(n * 100) / 100 : 0);
+  if (typeof value === 'number') return round(value);
+
+  const text = String(value ?? '').replace(/[\s\u2212]/g, (c) => (c === '\u2212' ? '-' : ''));
+  const digits = (text.match(/\d[\d.,]*/)?.[0] ?? '').replace(/[.,]+$/, '');
+  // Последний разделитель дробный, если после него 1–2 цифры; остальные делят тысячи
+  const fraction = digits.match(/[.,](\d{1,2})$/);
+  const whole = (fraction ? digits.slice(0, -fraction[0].length) : digits).replace(/[.,]/g, '');
+  const parsed = Number(`${whole}.${fraction ? fraction[1] : '0'}`);
+  return round(/^[^\d]*-/.test(text) ? -parsed : parsed);
 }
 
 function formatExcelDate(value: unknown): string {
@@ -50,7 +55,12 @@ function pickColumn(row: Record<string, unknown>, candidates: string[]): unknown
 
 export async function readBankStatementXlsx(file: File): Promise<BankPaymentRecord[]> {
   const buffer = await file.arrayBuffer();
-  const workbook = XLSX.read(buffer, { type: 'array' });
+  let workbook: XLSX.WorkBook;
+  try {
+    workbook = XLSX.read(buffer, { type: 'array' });
+  } catch {
+    throw new Error('Не удалось прочитать файл. Загрузите выписку в формате .xlsx.');
+  }
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) {
     throw new Error('В файле нет листов с данными.');
@@ -91,153 +101,175 @@ export async function readBankStatementXlsx(file: File): Promise<BankPaymentReco
   return records;
 }
 
-export interface MatchPaymentsResult {
-  applications: Application[];
-  unknownPayments: UnknownPayment[];
-  summary: MatchSummary;
+/** Одинаковые дата, сумма и назначение — это одна и та же строка выписки. */
+function paymentKey(payment: BankPaymentRecord): string {
+  return [payment.date, payment.amount, normalizeKey(payment.purpose)].join('|');
 }
 
 /**
- * Matches bank statement payments against applications strictly by 14-digit INN
- * extracted from "Назначение платежа".
- * NEVER confirms a student automatically — admin must still verify age and click "Подтвердить".
+ * Убирает строки, которые уже есть в истории: повторная загрузка того же файла
+ * или выписки за пересекающийся период. Сравнивается количество одинаковых строк,
+ * поэтому двойная оплата внутри одного файла не теряется.
  */
+function skipAlreadyLoaded(
+  incoming: BankPaymentRecord[],
+  history: StoredPayment[]
+): BankPaymentRecord[] {
+  const loaded = new Map<string, number>();
+  for (const payment of history) {
+    const key = paymentKey(payment);
+    loaded.set(key, (loaded.get(key) ?? 0) + 1);
+  }
+  return incoming.filter((payment) => {
+    const key = paymentKey(payment);
+    const left = loaded.get(key) ?? 0;
+    if (left === 0) return true;
+    loaded.set(key, left - 1);
+    return false;
+  });
+}
+
+/**
+ * Заявка для платежа: сначала открытая и ещё не оплаченная, затем любая открытая
+ * (так видна двойная оплата), затем отклонённая. К сданному курсу платёж не относим.
+ */
+function findTargetApplication(
+  payment: BankPaymentRecord,
+  applications: Application[]
+): Application | undefined {
+  if (!payment.extractedInn || payment.amount <= 0) return undefined;
+  const candidates = applications.filter(
+    (a) => a.inn === payment.extractedInn && !a.coursePassed
+  );
+  const open = candidates.filter((a) => a.enrollmentStatus !== 'rejected');
+  return open.find((a) => a.paymentStatus !== 'paid') ?? open[0] ?? candidates[0];
+}
+
+/** Пересчитывает оплату заявки по всей истории её платежей. */
+function applyPayments(app: Application, history: StoredPayment[]): Application {
+  const own = history.filter((p) => p.applicationId === app.id);
+  if (own.length === 0) return app;
+
+  const total = Math.round(own.reduce((sum, p) => sum + p.amount, 0) * 100) / 100;
+  const base = { ...app, amountPaid: total, paymentCount: own.length };
+
+  if (total === app.amountDue) {
+    return {
+      ...base,
+      paymentStatus: 'paid',
+      paymentReason: null,
+      // Оплата не подтверждает ученика: отклонённая заявка лишь возвращается на решение
+      enrollmentStatus: app.enrollmentStatus === 'rejected' ? 'pending' : app.enrollmentStatus,
+    };
+  }
+
+  const countLabel = `${own.length} ${pluralizeRu(own.length, 'платёж', 'платежа', 'платежей')}`;
+  const isRepeated = own.length > 1 && total > app.amountDue;
+  return {
+    ...base,
+    paymentStatus: 'pending',
+    paymentReason: isRepeated
+      ? `Оплата поступила повторно: ${countLabel} на ${formatSom(total)} вместо ${formatSom(app.amountDue)}`
+      : `Сумма отличается: ${formatSom(total)} вместо ${formatSom(app.amountDue)}`,
+  };
+}
+
+interface AssignResult {
+  applications: Application[];
+  payments: StoredPayment[];
+  touchedIds: Set<string>;
+}
+
+/**
+ * Относит платежи без заявки к ученикам строго по ИНН из «Назначения платежа».
+ * НИКОГДА не подтверждает ученика: последнее слово за администратором.
+ */
+export function assignPayments(
+  payments: StoredPayment[],
+  applications: Application[]
+): AssignResult {
+  let nextApplications = applications;
+  const nextPayments = [...payments];
+  const touchedIds = new Set<string>();
+
+  nextPayments.forEach((payment, index) => {
+    if (payment.applicationId) return;
+    const target = findTargetApplication(payment, nextApplications);
+    if (!target) return;
+    nextPayments[index] = { ...payment, applicationId: target.id };
+    touchedIds.add(target.id);
+    nextApplications = nextApplications.map((a) =>
+      a.id === target.id ? applyPayments(a, nextPayments) : a
+    );
+  });
+
+  return { applications: nextApplications, payments: nextPayments, touchedIds };
+}
+
+export function getUnknownPayments(
+  payments: StoredPayment[],
+  applications: Application[]
+): UnknownPayment[] {
+  return payments
+    .filter((p) => !p.applicationId)
+    .map((p) => ({
+      ...p,
+      reason:
+        p.amount <= 0
+          ? 'Сумма не распознана или это списание'
+          : !p.extractedInn
+            ? 'В назначении платежа не найден 14-значный ИНН'
+            : applications.some((a) => a.inn === p.extractedInn)
+              ? 'У ученика нет открытой заявки: курс уже сдан'
+              : 'ИНН не найден среди заявок учеников',
+    }));
+}
+
+export interface MatchPaymentsResult {
+  applications: Application[];
+  payments: StoredPayment[];
+  summary: MatchSummary;
+}
+
+/** Добавляет выписку к истории платежей и сверяет её с заявками. */
 export function matchPaymentsToApplications(
-  payments: BankPaymentRecord[],
+  incoming: BankPaymentRecord[],
+  history: StoredPayment[],
   existingApplications: Application[],
   fileName: string
 ): MatchPaymentsResult {
-  const byInn = new Map<string, BankPaymentRecord[]>();
-  const unknownPayments: UnknownPayment[] = [];
+  const fresh = skipAlreadyLoaded(incoming, history).map((p) => ({ ...p, applicationId: null }));
+  const { applications, payments, touchedIds } = assignPayments(
+    [...history, ...fresh],
+    existingApplications
+  );
 
-  for (const payment of payments) {
-    const inn = payment.extractedInn;
-    if (!inn) {
-      unknownPayments.push({
-        id: payment.id,
-        date: payment.date,
-        amount: payment.amount,
-        purpose: payment.purpose,
-        extractedInn: null,
-        reason: 'В назначении платежа не найден 14-значный ИНН',
-      });
-      continue;
-    }
-
-    const exists = existingApplications.some((app) => app.inn === inn);
-    if (!exists) {
-      unknownPayments.push({
-        id: payment.id,
-        date: payment.date,
-        amount: payment.amount,
-        purpose: payment.purpose,
-        extractedInn: inn,
-        reason: 'ИНН не найден среди заявок учеников',
-      });
-      continue;
-    }
-
-    const list = byInn.get(inn) ?? [];
-    list.push(payment);
-    byInn.set(inn, list);
-  }
-
-  let matchedExact = 0;
-  let matchedReview = 0;
-
-  // For students with multiple applications, apply the payment to the newest non-passed one (or newest)
-  const targetAppIds = new Set<string>();
-  for (const [inn] of byInn) {
-    const matches = existingApplications.filter((a) => a.inn === inn);
-    const active = matches.find((a) => !a.coursePassed) ?? matches[0];
-    if (active) targetAppIds.add(active.id);
-  }
-
-  const nextApplications = existingApplications.map((app) => {
-    if (!targetAppIds.has(app.id)) return app;
-    const matched = byInn.get(app.inn);
-    if (!matched || matched.length === 0) return app;
-
-    const totalAmount = matched.reduce((sum, item) => sum + item.amount, 0);
-
-    if (matched.length > 1) {
-      matchedReview += 1;
-      return {
-        ...app,
-        amountPaid: totalAmount,
-        paymentCount: matched.length,
-        paymentStatus: 'pending' as const,
-        paymentReason: `Оплата поступила дважды (${matched.length} платежа на сумму ${formatSom(totalAmount)})`,
-      };
-    }
-
-    const single = matched[0];
-    if (single.amount === app.amountDue) {
-      matchedExact += 1;
-      return {
-        ...app,
-        amountPaid: single.amount,
-        paymentCount: 1,
-        paymentStatus: 'paid' as const,
-        paymentReason: null,
-        // Never confirm automatically: preserve current enrollmentStatus unless rejected
-        enrollmentStatus:
-          app.enrollmentStatus === 'rejected' ? ('pending' as const) : app.enrollmentStatus,
-      };
-    }
-
-    matchedReview += 1;
-    return {
-      ...app,
-      amountPaid: single.amount,
-      paymentCount: 1,
-      paymentStatus: 'pending' as const,
-      paymentReason: `Сумма отличается: ${formatSom(single.amount)} вместо ${formatSom(app.amountDue)}`,
-    };
-  });
+  const touched = applications.filter((a) => touchedIds.has(a.id));
+  const freshIds = new Set(fresh.map((p) => p.id));
 
   return {
-    applications: nextApplications,
-    unknownPayments,
+    applications,
+    payments,
     summary: {
       fileName,
-      totalRows: payments.length,
-      matchedExact,
-      matchedReview,
-      unknownCount: unknownPayments.length,
+      totalRows: incoming.length,
+      matchedExact: touched.filter((a) => a.paymentStatus === 'paid').length,
+      matchedReview: touched.filter((a) => a.paymentStatus !== 'paid').length,
+      unknownCount: payments.filter((p) => freshIds.has(p.id) && !p.applicationId).length,
+      skippedCount: incoming.length - fresh.length,
       processedAt: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
     },
   };
 }
 
-export function downloadSampleExcelTemplate(): void {
-  const rows = [
-    {
-      Дата: '28.12.2026',
-      Сумма: 4800,
-      'Назначение платежа': 'Оплата за курс A2, ИНН 21405201200481 Асанов Айбек',
-    },
-    {
-      Дата: '28.12.2026',
-      Сумма: 4500,
-      'Назначение платежа': 'За обучение английскому, ИНН 20411201306392',
-    },
-    {
-      Дата: '28.12.2026',
-      Сумма: 4500,
-      'Назначение платежа': 'Повторный перевод за курс A1, ИНН 20411201306392',
-    },
-    {
-      Дата: '28.12.2026',
-      Сумма: 5000,
-      'Назначение платежа': 'Курс английского B1, ИНН 22103201008814 Токтосунов Д.',
-    },
-    {
-      Дата: '28.12.2026',
-      Сумма: 4800,
-      'Назначение платежа': 'Перевод за занятия от родителя без указания ИНН',
-    },
-  ];
+export function downloadSampleExcelTemplate(
+  payments: Array<Pick<BankPaymentRecord, 'date' | 'amount' | 'purpose'>>
+): void {
+  const rows = payments.map((p) => ({
+    Дата: p.date,
+    Сумма: p.amount,
+    'Назначение платежа': p.purpose,
+  }));
   const sheet = XLSX.utils.json_to_sheet(rows);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, 'Выписка');
