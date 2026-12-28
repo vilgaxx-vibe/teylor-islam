@@ -119,8 +119,8 @@ export function BankPaymentPage({
               >
                 {copiedKey === 'account' ? (
                   <>
-                    <Check className="w-4 h-4 text-success" aria-hidden="true" />
-                    <span>Скопировано</span>
+                    <Check className="w-4 h-4 text-success animate-notice-enter" aria-hidden="true" />
+                    <span className="animate-notice-enter">Скопировано</span>
                   </>
                 ) : (
                   <>
@@ -148,8 +148,8 @@ export function BankPaymentPage({
               >
                 {copiedKey === 'purpose' ? (
                   <>
-                    <Check className="w-4 h-4 text-success" aria-hidden="true" />
-                    <span>Скопировано</span>
+                    <Check className="w-4 h-4 text-success animate-notice-enter" aria-hidden="true" />
+                    <span className="animate-notice-enter">Скопировано</span>
                   </>
                 ) : (
                   <>

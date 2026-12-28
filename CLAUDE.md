@@ -38,7 +38,8 @@ React 19, TypeScript, Vite 8, Tailwind 4 (токены в `src/index.css`, фа�
 - `src/utils/format.ts` — разбор ИНН, возраст, маска ИНН, суммы, реквизиты, путь к логотипу
 - `src/utils/groups.ts` — можно ли записаться в группу: возраст, места, повторная заявка
 - `src/pages/` — экраны: Home, Registration, AgeVerification, CourseSelection, BankPayment, StudentCabinet, AdminApplications, AdminGroups
-- `src/components/` — шапка с переключателем ролей (`DemoChrome`), логотип, шаги записи
+- `src/components/` — шапка с переключателем ролей (`DemoChrome`), логотип, шаги записи, всплывающее окно (`Modal`)
+- `src/index.css` — токены и общие анимации (`animate-view-enter`, `animate-notice-enter`)
 - `design/` — исходные макеты из Google Stitch, часть файлов продублирована. Это образец, в сборку не входит.
 
 ## Как это работает

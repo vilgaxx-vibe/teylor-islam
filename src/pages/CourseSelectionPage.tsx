@@ -122,7 +122,7 @@ export function CourseSelectionPage({
                   isDisabled
                     ? 'border border-light-outline-variant bg-light-surface-container/60 opacity-60 cursor-not-allowed'
                     : isSelected
-                      ? 'border-2 border-light-primary bg-light-surface-container-low cursor-pointer'
+                      ? 'border border-light-primary ring-1 ring-light-primary bg-light-surface-container-low cursor-pointer'
                       : 'border border-light-outline-variant bg-light-surface hover:border-light-primary cursor-pointer'
                 }`}
               >

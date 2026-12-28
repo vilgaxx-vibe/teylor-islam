@@ -127,7 +127,10 @@ export function StudentCabinetPage({
       </section>
 
       {/* Current Course Card + Timeline */}
-      <section className="flex flex-col gap-gutter-lg">
+      <section
+        key={activeApplication.id}
+        className="flex flex-col gap-gutter-lg animate-notice-enter"
+      >
         <article className="flex flex-col gap-gutter-lg rounded-lg border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-gutter-sm">
             <div className="flex flex-col gap-1">

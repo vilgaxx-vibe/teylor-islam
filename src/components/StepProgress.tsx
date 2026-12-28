@@ -22,11 +22,15 @@ export function StepProgress({ currentStep }: StepProgressProps) {
 
         return (
           <div key={step.id} className="flex flex-col gap-2 min-w-0">
-            <div
-              className={`h-1.5 rounded-full transition-colors ${
-                isReached ? 'bg-light-primary' : 'bg-light-surface-container-high'
-              }`}
-            />
+            <div className="h-1.5 rounded-full overflow-hidden bg-light-surface-container-high">
+              {isReached && (
+                <div
+                  className={`h-full rounded-full bg-light-primary ${
+                    isActive ? 'animate-step-fill' : ''
+                  }`}
+                />
+              )}
+            </div>
             <div
               className={`flex items-center gap-1 sm:gap-1.5 min-w-0 ${
                 isReached ? 'text-light-primary' : 'text-light-on-surface-variant'

@@ -118,11 +118,61 @@
   --text-mono-md--letter-spacing: 0.5px;
 
   /* Transition durations */
-  --default-transition-duration: 150ms;
+  --default-transition-duration: 200ms;
   --transition-duration-state-change: 150ms;
   --transition-duration-surface-enter: 240ms;
   --ease-state-change: ease-out;
   --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Анимации появления. Заполнение только backwards: оставшийся transform
+     сломал бы закреплённые элементы внутри */
+  --animate-view-enter: rise-in 320ms var(--ease-surface-enter) backwards;
+  --animate-notice-enter: notice-in 240ms var(--ease-surface-enter) backwards;
+  --animate-fade-in: fade-in 200ms ease-out backwards;
+  --animate-fade-out: fade-out 180ms ease-out forwards;
+  --animate-dialog-in: dialog-in 280ms var(--ease-surface-enter) backwards;
+  --animate-dialog-out: dialog-out 180ms ease-out forwards;
+  --animate-step-fill: step-fill 480ms var(--ease-surface-enter) 80ms backwards;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+  @keyframes step-fill {
+    from {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer base {
@@ -141,6 +191,12 @@
     cursor: pointer;
   }
 
+  /* Ошибки и сообщения появляются мягко, а не выскакивают */
+  main [role="alert"],
+  main [role="status"] {
+    animation: var(--animate-notice-enter);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -149,10 +205,30 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Вне слоёв, чтобы дополнить transition-colors и transition-opacity на кнопках */
+button,
+label:has(> input[type="radio"]),
+label[for="bank-excel-upload"],
+[role="button"] {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: 200ms;
+  transition-timing-function: ease-out;
+}
+
+button:active:not(:disabled),
+label[for="bank-excel-upload"]:active {
+  scale: 0.97;
+}
+
+[role="button"]:active {
+  scale: 0.99;
 }
 
 .tabular-nums {

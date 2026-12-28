@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Check, Clock, Plus, X } from 'lucide-react';
+import { Modal } from '../components/Modal';
 import { CourseGroup } from '../types';
 import { formatSeatsFreeRu } from '../utils/format';
 
@@ -177,7 +178,7 @@ export function AdminGroupsPage({
                 tabIndex={0}
                 className={`rounded-lg p-gutter-lg flex flex-col gap-gutter-md cursor-pointer transition-colors ${
                   isSelected
-                    ? 'border-2 border-light-primary bg-light-surface-container-low'
+                    ? 'border border-light-primary ring-1 ring-light-primary bg-light-surface-container-low'
                     : 'border border-light-outline-variant bg-light-surface hover:border-light-primary/60'
                 }`}
               >
@@ -216,8 +217,8 @@ export function AdminGroupsPage({
                   </div>
                   <div className="h-2 w-full rounded-full bg-light-surface-container-high overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-light-primary transition-all"
-                      style={{ width: `${fillPct}%` }}
+                      className="h-full rounded-full bg-light-primary transition-transform duration-500 ease-surface-enter"
+                      style={{ transform: `translateX(${fillPct - 100}%)` }}
                     />
                   </div>
                 </div>
@@ -227,7 +228,10 @@ export function AdminGroupsPage({
         </div>
 
         {selectedGroup && (
-          <aside className="lg:col-span-5 rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-lg">
+          <aside
+            key={selectedGroup.id}
+            className="animate-notice-enter lg:col-span-5 rounded-lg border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-lg"
+          >
             <div className="flex flex-col gap-1 border-b border-light-outline-variant pb-gutter-md">
               <span className="font-body text-label-md text-light-on-surface-variant">
                 Редактирование расписания
@@ -349,8 +353,8 @@ export function AdminGroupsPage({
               >
                 {savedNotice ? (
                   <>
-                    <Check className="w-5 h-5 text-success" aria-hidden="true" />
-                    <span className="text-success">Расписание сохранено</span>
+                    <Check className="w-5 h-5 text-success animate-notice-enter" aria-hidden="true" />
+                    <span className="text-success animate-notice-enter">Расписание сохранено</span>
                   </>
                 ) : (
                   <span>Сохранить расписание</span>
@@ -361,167 +365,163 @@ export function AdminGroupsPage({
         )}
       </section>
 
-      {showAddModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-light-on-background/40 px-4 py-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-group-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowAddModal(false);
-          }}
-        >
-          <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface p-gutter-lg flex flex-col gap-gutter-md">
-            <div className="flex items-start justify-between gap-4">
-              <h2 id="add-group-title" className="font-headline text-headline-md text-light-primary">
-                Новая группа
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                aria-label="Закрыть"
-                className="w-9 h-9 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateGroup} className="flex flex-col gap-3.5">
-              <div className="grid grid-cols-12 gap-3">
-                <label className="col-span-8 flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">
-                    Название курса
-                  </span>
-                  <input
-                    type="text"
-                    value={newName}
-                    onChange={(e) => {
-                      setNewName(e.target.value);
-                      setAddError('');
-                    }}
-                    placeholder="Подготовка к IELTS"
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-                <label className="col-span-4 flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Уровень</span>
-                  <input
-                    type="text"
-                    value={newLevel}
-                    onChange={(e) => setNewLevel(e.target.value)}
-                    placeholder="B2"
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <label className="flex flex-col gap-1">
-                <span className="font-body text-label-md text-light-on-surface">Дни занятий</span>
-                <input
-                  type="text"
-                  value={newDays}
-                  onChange={(e) => setNewDays(e.target.value)}
-                  className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                />
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Начало</span>
-                  <input
-                    type="text"
-                    value={newStart}
-                    onChange={(e) => setNewStart(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Окончание</span>
-                  <input
-                    type="text"
-                    value={newEnd}
-                    onChange={(e) => setNewEnd(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Кабинет</span>
-                  <input
-                    type="text"
-                    value={newRoom}
-                    onChange={(e) => setNewRoom(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Мест</span>
-                  <input
-                    type="number"
-                    min={1}
-                    value={newCapacity}
-                    onChange={(e) => setNewCapacity(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Цена (сом)</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={100}
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Возраст от</span>
-                  <input
-                    type="number"
-                    min={4}
-                    max={95}
-                    required
-                    value={newMinAge}
-                    onChange={(e) => setNewMinAge(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-                <label className="flex flex-col gap-1">
-                  <span className="font-body text-label-md text-light-on-surface">Возраст до</span>
-                  <input
-                    type="number"
-                    min={4}
-                    max={95}
-                    required
-                    value={newMaxAge}
-                    onChange={(e) => setNewMaxAge(e.target.value)}
-                    className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              {addError && (
-                <p role="alert" className="font-body text-label-sm text-light-error">
-                  {addError}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                className="w-full mt-2 inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-lg py-3 font-body text-label-lg hover:opacity-90 transition-opacity"
-              >
-                Создать группу
-              </button>
-            </form>
-          </div>
+      <Modal
+        open={showAddModal}
+        onBackdropClick={() => setShowAddModal(false)}
+        labelledBy="add-group-title"
+        className="gap-gutter-md"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="add-group-title" className="font-headline text-headline-md text-light-primary">
+            Новая группа
+          </h2>
+          <button
+            type="button"
+            onClick={() => setShowAddModal(false)}
+            aria-label="Закрыть"
+            className="w-9 h-9 rounded-sm inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
         </div>
-      )}
+
+        <form onSubmit={handleCreateGroup} className="flex flex-col gap-3.5">
+          <div className="grid grid-cols-12 gap-3">
+            <label className="col-span-8 flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">
+                Название курса
+              </span>
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => {
+                  setNewName(e.target.value);
+                  setAddError('');
+                }}
+                placeholder="Подготовка к IELTS"
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+            <label className="col-span-4 flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Уровень</span>
+              <input
+                type="text"
+                value={newLevel}
+                onChange={(e) => setNewLevel(e.target.value)}
+                placeholder="B2"
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-body text-label-md text-light-on-surface">Дни занятий</span>
+            <input
+              type="text"
+              value={newDays}
+              onChange={(e) => setNewDays(e.target.value)}
+              className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Начало</span>
+              <input
+                type="text"
+                value={newStart}
+                onChange={(e) => setNewStart(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Окончание</span>
+              <input
+                type="text"
+                value={newEnd}
+                onChange={(e) => setNewEnd(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Кабинет</span>
+              <input
+                type="text"
+                value={newRoom}
+                onChange={(e) => setNewRoom(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Мест</span>
+              <input
+                type="number"
+                min={1}
+                value={newCapacity}
+                onChange={(e) => setNewCapacity(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Цена (сом)</span>
+              <input
+                type="number"
+                min={0}
+                step={100}
+                value={newPrice}
+                onChange={(e) => setNewPrice(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Возраст от</span>
+              <input
+                type="number"
+                min={4}
+                max={95}
+                required
+                value={newMinAge}
+                onChange={(e) => setNewMinAge(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-body text-label-md text-light-on-surface">Возраст до</span>
+              <input
+                type="number"
+                min={4}
+                max={95}
+                required
+                value={newMaxAge}
+                onChange={(e) => setNewMaxAge(e.target.value)}
+                className="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 font-body text-body-md tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          {addError && (
+            <p
+              role="alert"
+              className="animate-notice-enter font-body text-label-sm text-light-error"
+            >
+              {addError}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="w-full mt-2 inline-flex items-center justify-center rounded-md bg-light-secondary-container text-light-on-secondary-container px-gutter-lg py-3 font-body text-label-lg hover:opacity-90 transition-opacity"
+          >
+            Создать группу
+          </button>
+        </form>
+      </Modal>
     </main>
   );
 }

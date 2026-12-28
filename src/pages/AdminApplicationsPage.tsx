@@ -234,7 +234,7 @@ export function AdminApplicationsPage({
           onClick={() => toggleStatusFilter('paid')}
           className={`h-full rounded-lg border bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md text-left transition-colors ${
             statusFilter === 'paid'
-              ? 'border-2 border-success'
+              ? 'border-success ring-1 ring-success'
               : 'border-light-outline-variant hover:border-success/60'
           }`}
         >
@@ -254,7 +254,7 @@ export function AdminApplicationsPage({
           onClick={() => toggleStatusFilter('pending')}
           className={`h-full rounded-lg border bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md text-left transition-colors ${
             statusFilter === 'pending'
-              ? 'border-2 border-warning'
+              ? 'border-warning ring-1 ring-warning'
               : 'border-light-outline-variant hover:border-warning/60'
           }`}
         >
@@ -276,7 +276,7 @@ export function AdminApplicationsPage({
           onClick={() => toggleStatusFilter('unpaid')}
           className={`h-full rounded-lg border bg-light-surface p-gutter-lg flex items-center justify-between gap-gutter-md text-left transition-colors ${
             statusFilter === 'unpaid'
-              ? 'border-2 border-light-error'
+              ? 'border-light-error ring-1 ring-light-error'
               : 'border-light-outline-variant hover:border-light-error/60'
           }`}
         >
@@ -501,7 +501,7 @@ export function AdminApplicationsPage({
                       <td className="px-gutter-md py-4">
                         <div className="flex flex-col items-start gap-2 min-w-[175px]">
                           <span
-                            className={`inline-flex items-center rounded-full px-3 py-1 font-body text-label-sm whitespace-nowrap ${ageMethodStyle}`}
+                            className={`inline-flex items-center rounded-full px-3 py-1 transition-colors font-body text-label-sm whitespace-nowrap ${ageMethodStyle}`}
                           >
                             {ageMethodLabel}
                           </span>
@@ -550,7 +550,7 @@ export function AdminApplicationsPage({
                       <td className="px-gutter-md py-4">
                         <div className="flex flex-col items-start gap-1 min-w-[160px]">
                           <span
-                            className={`inline-flex items-center rounded-full px-3 py-1 font-body text-label-md whitespace-nowrap ${
+                            className={`inline-flex items-center rounded-full px-3 py-1 transition-colors font-body text-label-md whitespace-nowrap ${
                               app.paymentStatus === 'paid'
                                 ? 'bg-success-container text-on-success-container'
                                 : app.paymentStatus === 'pending'
@@ -655,7 +655,7 @@ export function AdminApplicationsPage({
             Нажмите «Загрузить пример выписки» выше, чтобы увидеть работу сверки.
           </div>
         ) : (
-          <div className="rounded-lg border border-light-outline-variant bg-light-surface overflow-x-auto">
+          <div className="animate-notice-enter rounded-lg border border-light-outline-variant bg-light-surface overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
                 <tr>
